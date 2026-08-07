@@ -26,14 +26,27 @@ export default function LoginButton() {
     }
   }
 
+  const isProd = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+  const googleHref = '/auth/google';
+
   return (
-    <form onSubmit={handle} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-      <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} required />
-      <input placeholder="Name (optional)" value={name} onChange={(e) => setName(e.target.value)} style={input} />
-      <button type="submit" style={btnPrimary}>Mock Google Login</button>
-      {err && <span style={{ color: '#dc2626', fontSize: 13 }}>{err}</span>}
-      <span style={{ fontSize: 12, color: '#64748b' }}>(POC mock — prod will use real Google OAuth)</span>
-    </form>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+      <a href={googleHref} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-block', background: '#fff', color: '#1e293b', border: '1px solid #cbd5e1' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ width: 18, height: 18, background: '#4285F4', color: '#fff', borderRadius: 2, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>G</span>
+          Sign in with Google
+        </span>
+      </a>
+      {!isProd && (
+        <form onSubmit={handle} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', borderLeft: '1px solid #e2e8f0', paddingLeft: 8 }}>
+          <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} required />
+          <input placeholder="Name (optional)" value={name} onChange={(e) => setName(e.target.value)} style={input} />
+          <button type="submit" style={btnPrimary}>Mock Login (dev)</button>
+          {err && <span style={{ color: '#dc2626', fontSize: 13 }}>{err}</span>}
+        </form>
+      )}
+      {isProd && err && <span style={{ color: '#dc2626', fontSize: 13 }}>{err}</span>}
+    </div>
   );
 }
 

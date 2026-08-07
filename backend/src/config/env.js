@@ -14,4 +14,5 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   allowMockLogin: process.env.ALLOW_MOCK_LOGIN === 'true',
   googleProjectId: process.env.GOOGLE_PROJECT_ID || process.env.GCP_PROJECT_ID || '',
+  googleRedirectUri: process.env.GOOGLE_REDIRECT_URI || 'https://api.leeyuheng.com/auth/google/callback',
 };

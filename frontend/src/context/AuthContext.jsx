@@ -5,7 +5,25 @@ const AuthCtx = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const [token, setToken] = useState(() => {
+    // Handle Google OAuth redirect: ?token=xxx from backend
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlToken = params.get('token');
+      const urlError = params.get('error');
+      if (urlError) console.error('OAuth error:', urlError);
+      if (urlToken) {
+        localStorage.setItem('token', urlToken);
+        // Clean URL without reload
+        const clean = new URL(window.location.href);
+        clean.searchParams.delete('token');
+        clean.searchParams.delete('error');
+        window.history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
+        return urlToken;
+      }
+    } catch {}
+    return localStorage.getItem('token');
+  });
   const [loading, setLoading] = useState(!!token);
 
   useEffect(() => {
