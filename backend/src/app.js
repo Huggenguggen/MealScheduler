@@ -10,6 +10,9 @@ import { errorHandler } from './middleware/errorHandler.js';
 export function createApp() {
   const app = express();
 
+  // Trust Caddy → nginx → backend proxy chain (required for express-rate-limit + req.ip)
+  app.set('trust proxy', 1);
+
   app.use(cors({ origin: env.frontendUrl, credentials: true }));
   app.use(express.json());
   app.use(geoBlock);
