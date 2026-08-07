@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import GroupList from '../components/GroupList.jsx';
 import CalendarGrid from '../components/CalendarGrid.jsx';
 import LoginButton from '../components/LoginButton.jsx';
@@ -82,7 +83,7 @@ export default function Dashboard() {
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <h1 style={{ fontSize: 22 }}>Meal Scheduler</h1>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          {user?.role === 'Admin' && <a href="/admin" style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: 6, background: '#fef3c7', fontSize: 13, textDecoration: 'none', color: '#92400e' }}>Admin · Users</a>}
+          {user?.role === 'Admin' && <Link to="/admin" style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: 6, background: '#fef3c7', fontSize: 13, textDecoration: 'none', color: '#92400e' }}>Admin · Users</Link>}
           <LoginButton />
         </div>
       </header>
