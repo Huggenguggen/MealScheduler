@@ -1,0 +1,52 @@
+# Public Meal Scheduling Web App
+
+Families/groups coordinate weekly meals (breakfast/lunch/dinner) per day for the whole week.
+
+## Features
+
+**1. Auth & Tiers** — POC: `POST /auth/mock-login {email,name}` → JWT (`Bearer`); prod swaps to Google OAuth (`/auth/google/callback`) via same `authMiddleware`. Roles table `roles(name, max_groups)`: Free 2, Premium 10, Admin ∞ (DB join check, no hardcode). Limit counts created+joined; enforced before INSERT (`403 TIER_LIMIT`); leaving frees slot. `ADMIN_EMAIL` bootstraps Admin. JWT 7d, `localStorage`.
+
+**2. Groups** — Name 3–50 chars (duplicates allowed). Server generates 6-char uppercase code (`A3F9K2`, unique, case-insensitive). Creator auto-joins as owner. Join requires **name + code** AND validation (`404` vs `400 CODE_MISMATCH`), idempotent. `My Groups` shows member count + copy code; `Leave` with confirm. Only members can view schedules. Selected group persists across refresh via `localStorage(selectedGroupId)` and re-hydrates after groups load.
+
+**3. Scheduler Grid** — 7×3 = 21 slots/week/user. Header `Mon 5 Aug – Sun 11 Aug` with Prev/Today/Next (±12 weeks, past read-only). Toggle start day Mon/Sun (`getWeekStart(date, firstDay)`, context + `localStorage` + `user_settings.first_day`). Click cycles `– → ✓In → ✗Out → –` (`null` = no DB row, `aria-pressed`). Optimistic `PATCH /groups/:id/schedules {date, meal, status|null}` + `GET ?weekStart=YYYY-MM-DD`; per-slot footer `3 In · 1 Out · 2 Not set`.
+
+**4. Infra & Security** — Target serverless (Cloud Run/Lambda + managed Postgres). `terraform/` is stub (POC uses `docker-compose`). `express-rate-limit` 100/15 min on auth/schedules (`429`); `geoBlock` checks `cf-ipcountry`/`x-verified-country==SG` (`GEO_BLOCK_ENABLED=false` locally, `403 GEO_BLOCKED` in prod). All input via `zod` + parameterized `pg`.
+
+**Stack** — React (Vite) + Express + `pg` + `zod` + `jsonwebtoken` + PostgreSQL 16.
+
+## Running
+
+**Prereqs:** Node 20+, Docker & Compose. No Google creds needed for POC.
+
+**Dev (hot-reload):**
+```bash
+docker compose up -d postgres
+cp backend/.env.example backend/.env
+cd backend && npm install && npm run dev   # :4000  curl /health
+cd frontend && npm install && npm run dev  # :5173 proxies /auth /groups
+```
+Open `:5173` → Mock Google Login. `npm run migrate` to re-init DB.
+
+**Live:**
+```bash
+docker compose up --build -d        # :80 nginx + :4000
+# or
+cd backend && NODE_ENV=production node src/server.js
+cd frontend && npm run build && npm run preview  # :4173
+```
+Live env: `NODE_ENV=production`, strong `JWT_SECRET`, `DATABASE_URL`, `GEO_BLOCK_ENABLED=true`, `GOOGLE_CLIENT_ID/SECRET`, `FRONTEND_URL`.
+
+**Tests:**
+```bash
+cd backend && npm test              # Jest, mocked pg — no DB needed
+npm run test:coverage
+```
+12 regression tests: auth/JWT/admin/firstDay, groups (AND join, tier 2/10/∞, leave), schedules (3-state cycle, aggregates, membership), `getWeekStart` Mon/Sun. Run before every commit.
+
+## Structure
+```text
+backend/src/{config,controllers,middleware,routes,utils}  # Express API
+frontend/src/{components/CalendarGrid,GroupList,LoginButton, views/Dashboard, context/Auth,Week}
+terraform/{main,variables,outputs}.tf  # stub
+docker-compose.yml  # postgres 16
+```
