@@ -12,6 +12,11 @@ services:
     restart: unless-stopped
     # e2-micro has 1GB RAM - limit postgres
     command: postgres -c shared_buffers=128MB -c max_connections=50 -c effective_cache_size=256MB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   backend:
     build: ./backend
@@ -19,6 +24,9 @@ services:
       - ./backend/.env
     environment:
       NODE_ENV: production
+      # CRITICAL: inside Docker, postgres is reachable via service name "postgres", not localhost.
+      # This overrides the localhost value from backend/.env (used for local bare-metal dev).
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/mealscheduler
       # FRONTEND_URL and other vars come from backend/.env; override if needed:
       # FRONTEND_URL: https://meals.leeyuheng.com
     restart: unless-stopped
