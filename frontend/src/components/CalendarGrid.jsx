@@ -11,6 +11,7 @@ export default function CalendarGrid({ group }) {
   const [members, setMembers] = useState([]);
   const [myStatuses, setMyStatuses] = useState({}); // key: `${date}-${meal}` -> 'in'|'out'|null
   const [saving, setSaving] = useState('');
+  const [selectedDate, setSelectedDate] = useState(null);
 
   const load = useCallback(async () => {
     if (!group) return;
@@ -39,6 +40,28 @@ export default function CalendarGrid({ group }) {
   }, [group, weekStart]);
 
   useEffect(() => { load(); }, [load]);
+
+  // close modal on Escape
+  useEffect(() => {
+    if (!selectedDate) return;
+    function onKey(e) { if (e.key === 'Escape') setSelectedDate(null); }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedDate]);
+
+  function getDayDetails(date) {
+    const byId = new Map(members.map((m) => [m.id, m.name]));
+    const result = {};
+    for (const meal of MEALS) {
+      const aggregates = data[date]?.[meal] || [];
+      const inList = aggregates.filter((a) => a.status === 'in').map((a) => ({ userId: a.userId, name: byId.get(a.userId) || `User ${a.userId}` }));
+      const outList = aggregates.filter((a) => a.status === 'out').map((a) => ({ userId: a.userId, name: byId.get(a.userId) || `User ${a.userId}` }));
+      const presentIds = new Set(aggregates.map((a) => a.userId));
+      const notSetList = members.filter((m) => !presentIds.has(m.id)).map((m) => ({ userId: m.id, name: m.name }));
+      result[meal] = { inList, outList, notSetList };
+    }
+    return result;
+  }
 
   async function toggle(date, meal) {
     if (isPast(date)) return;
@@ -115,9 +138,23 @@ export default function CalendarGrid({ group }) {
           <thead>
             <tr>
               <th style={th}>Meal</th>
-              {dates.map((d) => (
-                <th key={d} style={{ ...th, background: isPast(d) ? '#f1f5f9' : '#f8fafc' }}>{dayLabel(d)}<br /><span style={{ fontSize: 11, color: '#64748b' }}>{d}</span></th>
-              ))}
+              {dates.map((d) => {
+                const isSelected = selectedDate === d;
+                return (
+                  <th
+                    key={d}
+                    onClick={() => setSelectedDate(d)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDate(d); } }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`View details for ${dayLabel(d)}`}
+                    title="Click to view who is in/out"
+                    style={{ ...th, background: isSelected ? '#e0e7ff' : isPast(d) ? '#f1f5f9' : '#f8fafc', cursor: 'pointer', userSelect: 'none', outline: isSelected ? '2px solid #6366f1' : 'none', outlineOffset: -2 }}
+                  >
+                    {dayLabel(d)}<br /><span style={{ fontSize: 11, color: '#64748b' }}>{d}</span>
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -178,17 +215,25 @@ export default function CalendarGrid({ group }) {
                 }}
               >
                 <div
+                  onClick={() => setSelectedDate(date)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDate(date); } }}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`View details for ${dayLabel(date)}`}
+                  title="Click to view who is in/out"
                   style={{
                     padding: '10px 12px',
                     borderBottom: '1px solid #e2e8f0',
-                    background: past ? '#e2e8f0' : '#f8fafc',
+                    background: selectedDate === date ? '#e0e7ff' : past ? '#e2e8f0' : '#f8fafc',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
+                    cursor: 'pointer',
+                    userSelect: 'none',
                   }}
                 >
                   <span style={{ fontWeight: 700, fontSize: 14, color: past ? '#64748b' : '#1e293b' }}>{dayLabel(date)}</span>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>{date}{past ? ' · past' : ''}</span>
+                  <span style={{ fontSize: 12, color: '#64748b' }}>{date}{past ? ' · past' : ''} · tap for details</span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10 }}>
                   {MEALS.map((meal) => {
@@ -251,6 +296,57 @@ export default function CalendarGrid({ group }) {
           Members: {members.map((m) => m.name).join(', ')}
         </div>
       )}
+
+      {selectedDate && (() => {
+        const details = getDayDetails(selectedDate);
+        return (
+          <div
+            onClick={() => setSelectedDate(null)}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: 16 }}
+            aria-hidden="false"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Details for ${dayLabel(selectedDate)}`}
+              style={{ background: '#fff', borderRadius: 12, maxWidth: 520, width: '100%', maxHeight: '85vh', overflow: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', border: '1px solid #e2e8f0' }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 18px', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, background: '#fff', borderRadius: '12px 12px 0 0' }}>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 16, color: '#0f172a' }}>{dayLabel(selectedDate)}</div>
+                  <div style={{ fontSize: 12, color: '#64748b' }}>{selectedDate}</div>
+                </div>
+                <button onClick={() => setSelectedDate(null)} aria-label="Close" style={{ border: '1px solid #cbd5e1', background: '#fff', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontSize: 13 }}>✕ Close</button>
+              </div>
+              <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                {MEALS.map((meal) => {
+                  const { inList, outList, notSetList } = details[meal];
+                  return (
+                    <div key={meal} style={{ border: '1px solid #e2e8f0', borderRadius: 10, overflow: 'hidden' }}>
+                      <div style={{ padding: '10px 12px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 700, textTransform: 'capitalize', fontSize: 14, color: '#1e293b' }}>{meal}</div>
+                      <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
+                        <div>
+                          <span style={{ fontWeight: 600, color: '#166534' }}>✓ In ({inList.length}): </span>
+                          <span style={{ color: '#334155' }}>{inList.length ? inList.map((p) => p.name).join(', ') : '— none'}</span>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: 600, color: '#991b1b' }}>✗ Out ({outList.length}): </span>
+                          <span style={{ color: '#334155' }}>{outList.length ? outList.map((p) => p.name).join(', ') : '— none'}</span>
+                        </div>
+                        <div>
+                          <span style={{ fontWeight: 600, color: '#64748b' }}>– Not set ({notSetList.length}): </span>
+                          <span style={{ color: '#334155' }}>{notSetList.length ? notSetList.map((p) => p.name).join(', ') : '— none'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
