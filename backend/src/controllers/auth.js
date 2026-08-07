@@ -10,6 +10,10 @@ export const mockLoginSchema = z.object({
 
 export async function mockLogin(req, res, next) {
   try {
+    // Block mock login in production unless explicitly allowed (for initial bootstrap)
+    if (env.nodeEnv === 'production' && !env.allowMockLogin) {
+      return res.status(403).json({ error: { code: 'FORBIDDEN', message: 'Mock login disabled in production. Use Google OAuth.' } });
+    }
     const { email, name } = req.body;
     const normalizedEmail = email.toLowerCase().trim();
 

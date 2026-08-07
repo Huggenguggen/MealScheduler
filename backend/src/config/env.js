@@ -12,4 +12,6 @@ export const env = {
   googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
   nodeEnv: process.env.NODE_ENV || 'development',
+  allowMockLogin: process.env.ALLOW_MOCK_LOGIN === 'true',
+  googleProjectId: process.env.GOOGLE_PROJECT_ID || process.env.GCP_PROJECT_ID || '',
 };

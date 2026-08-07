@@ -1,0 +1,42 @@
+# Production override for VM (us-central1-a e2-micro). Use with: docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    # Use Standard disk on host already; container uses pgdata volume
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: mealscheduler
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    # e2-micro has 1GB RAM - limit postgres
+    command: postgres -c shared_buffers=128MB -c max_connections=50 -c effective_cache_size=256MB
+
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      # FRONTEND_URL and other vars come from backend/.env; override if needed:
+      # FRONTEND_URL: https://meals.leeyuheng.com
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Only expose internally to frontend nginx; host Caddy proxies 80->frontend, so no host port needed
+    # But keep for health check / alternative api.leeyuheng.com via Caddy -> backend:4000
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  pgdata:

@@ -1,0 +1,16 @@
+# Caddyfile for VM host — auto HTTPS for meals.leeyuheng.com + api.leeyuheng.com
+# Install: sudo apt install caddy; sudo cp Caddyfile.prod /etc/caddy/Caddyfile; sudo systemctl reload caddy
+# Requires DNS A records: meals.leeyuheng.com -> VM_IP, api.leeyuheng.com -> VM_IP
+
+meals.leeyuheng.com {
+	reverse_proxy localhost:8080
+}
+
+api.leeyuheng.com {
+	reverse_proxy localhost:4000
+}
+
+# Optional: redirect leeyuheng.com apex to meals subdomain
+# leeyuheng.com {
+#	redir https://meals.leeyuheng.com{uri}
+# }

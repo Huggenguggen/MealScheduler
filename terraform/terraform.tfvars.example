@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars and fill in:
+project_id = "your-gcp-project-id"  # same as backend/.env GOOGLE_PROJECT_ID
+region     = "us-central1"           # Always Free: us-central1 | us-west1 | us-east1
+zone       = "us-central1-a"         # free sub-zone
+vm_name    = "meal-scheduler"
+repo_url   = "https://github.com/<you>/MealScheduler.git"  # optional — auto-clone on boot
+
+# After apply:
+# gcloud compute ssh meal-scheduler --zone=us-central1-a
+# cat /var/log/startup-script.log
+# cd /opt/MealScheduler && nano backend/.env  (fill FRONTEND_URL=https://meals.leeyuheng.com etc.)
+# docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d

@@ -1,0 +1,41 @@
+#!/bin/bash
+set -e
+
+# Startup script for e2-micro (1GB RAM) — 2GB swap + Docker + Caddy
+# Logs: /var/log/startup-script.log  (gcloud compute instances get-serial-port-output)
+exec > /var/log/startup-script.log 2>&1
+echo "=== meal-scheduler startup $(date) ==="
+
+# 1. Swap (required for 1GB e2-micro running postgres+node)
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# 2. Docker + compose
+apt-get update
+apt-get install -y docker.io docker-compose-plugin git caddy
+systemctl enable --now docker
+
+# 3. Clone repo if provided
+if [ -n "${repo_url}" ]; then
+  if [ ! -d /opt/MealScheduler ]; then
+    git clone "${repo_url}" /opt/MealScheduler
+  else
+    git -C /opt/MealScheduler pull || true
+  fi
+  echo "Repo ready at /opt/MealScheduler — now create backend/.env from backend/.env.example and run: docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d"
+fi
+
+# 4. Prepare Caddyfile if repo present and not yet installed
+if [ -f /opt/MealScheduler/Caddyfile.prod ] && [ ! -f /etc/caddy/Caddyfile.meals ]; then
+  cp /opt/MealScheduler/Caddyfile.prod /etc/caddy/Caddyfile
+  systemctl reload caddy || systemctl restart caddy
+fi
+
+echo "=== startup done $(date) ==="
+echo "Check: docker ps ; cat /opt/MealScheduler/backend/.env (create it!)"
+echo "DNS: meals.leeyuheng.com and api.leeyuheng.com must A -> this VM external IP"

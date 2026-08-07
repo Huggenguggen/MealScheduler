@@ -5,3 +5,8 @@ backend/.env
 frontend/.env
 pgdata/
 coverage/
+.terraform/
+terraform.tfstate
+terraform.tfstate.backup
+terraform/terraform.tfvars
+.terraform.lock.hcl
