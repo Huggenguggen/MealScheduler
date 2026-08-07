@@ -1,0 +1,46 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import { apiFetch } from '../utils/api.js';
+
+const AuthCtx = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem('token'));
+  const [loading, setLoading] = useState(!!token);
+
+  useEffect(() => {
+    if (!token) { setLoading(false); return; }
+    apiFetch('/auth/me')
+      .then((data) => {
+        setUser(data.user);
+        // hydrate firstDay from server into WeekContext via localStorage sync
+        if (data.firstDay !== undefined) localStorage.setItem('firstDay', String(data.firstDay));
+      })
+      .catch(() => {
+        localStorage.removeItem('token');
+        setToken(null);
+        setUser(null);
+      })
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  async function login(email, name) {
+    const data = await apiFetch('/auth/mock-login', { method: 'POST', body: { email, name } });
+    localStorage.setItem('token', data.token);
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser(null);
+  }
+
+  return <AuthCtx.Provider value={{ user, token, loading, login, logout }}>{children}</AuthCtx.Provider>;
+}
+
+export function useAuth() {
+  return useContext(AuthCtx);
+}
