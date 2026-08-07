@@ -102,7 +102,7 @@ export default function Dashboard() {
       )}
 
       <footer style={{ marginTop: 24, fontSize: 12, color: '#94a3b8', textAlign: 'center' }}>
-        POC: Mock Google Auth + JWT · Free tier 2 groups · SG geo-block (disabled locally)
+        Free tier 2 groups
       </footer>
     </div>
   );
