@@ -40,6 +40,8 @@ Live env: `NODE_ENV=production`, strong `JWT_SECRET`, `DATABASE_URL`, `GEO_BLOCK
 
 ### Updating an existing VM deployment
 
+Production Compose requires Docker Compose 2.24.4+ (including v5) for the `!override` tag, which replaces the base backend port binding instead of merging two bindings for port 4000.
+
 Push the desired version to the branch deployed on the VM. SSH into the existing instance (substitute its name and zone if different):
 
 ```bash
@@ -52,14 +54,58 @@ On the VM, check the branch and working tree, then pull and rebuild the applicat
 cd /opt/MealScheduler
 git status --short --branch
 git pull --ff-only
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --no-deps backend frontend
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build backend frontend
 docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
-curl -H 'cf-ipcountry: SG' http://localhost:4000/health
+docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail=50 backend
+curl --fail --show-error -H 'cf-ipcountry: SG' http://localhost:4000/health
 ```
 
-Resolve any local changes or branch mismatch before pulling, and use appropriate Git and Docker permissions on the VM. Compose builds the frontend and backend images from the checked-out source, so `docker compose pull` alone does not update them. Expect brief downtime while the app containers restart. PostgreSQL stays running; do not remove its `pgdata` volume. The health-check header allows the request through the configured geo-block when enabled.
+Resolve any local changes or branch mismatch before pulling, and use appropriate Git and Docker permissions on the VM. Compose builds the frontend and backend images from the checked-out source, so `docker compose pull` alone does not update them. Do not use `--no-deps` for routine updates: Compose needs to reconcile PostgreSQL and wait for its health check before starting the backend. An unchanged PostgreSQL container normally stays running, but changes to its effective configuration can cause Compose to recreate it. Expect brief application downtime and possible database downtime.
+
+Use the same Compose project name, files, and environment as the existing deployment so it continues using the existing `pgdata` volume. Do not run `docker compose down -v` or remove that volume. The health-check header allows the request through the configured geo-block when enabled.
 
 This update does not require Terraform or stopping the VM, so its external IP stays unchanged. The Terraform configuration uses an **ephemeral** external IP, however: stopping or replacing the VM can change it. Reserve and configure a static IP if the address must remain stable.
+
+#### Backend restarting with `EAI_AGAIN postgres`
+
+This error means the backend cannot resolve the Docker service hostname `postgres`; it is not an authentication error. A healthy PostgreSQL container alone does not prove the backend can reach it. On the VM, inspect both containers' networks and the database volume without printing credentials (substitute container names if your Compose project differs):
+
+```bash
+docker inspect mealscheduler-backend-1 --format '{{.HostConfig.NetworkMode}}'
+docker inspect mealscheduler-backend-1 --format '{{json .NetworkSettings.Networks}}'
+docker inspect mealscheduler-postgres-1 --format '{{json .NetworkSettings.Networks}}'
+docker inspect mealscheduler-postgres-1 --format '{{json .Mounts}}'
+```
+
+If starting or recreating the backend reports `failed to bind host port 127.0.0.1:4000/tcp: address already in use`, first check the merged port bindings:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml config --no-env-resolution --no-interpolate --format json | python3 -c 'import json, sys; print(json.dumps(json.load(sys.stdin)["services"]["backend"]["ports"], indent=2))'
+```
+
+There should be only one binding, with `host_ip` set to `127.0.0.1`. Older production configuration merged the base `4000:4000` binding with `127.0.0.1:4000:4000`, causing a conflict during network setup. Ensure the backend's production `ports` key is `ports: !override`, then recreate the backend using the targeted command below. If a single binding still fails, inspect its actual owner with `sudo ss -ltnp 'sport = :4000'`; do not stop an unidentified process or unrelated container.
+
+Both containers should share the Compose network (normally `mealscheduler_default`), with the `postgres` alias on PostgreSQL. An empty backend network map (`{}`) warrants investigating its attachment, but a snapshot during its restart loop is not a complete diagnosis. Record the existing database volume name (normally `mealscheduler_pgdata`) before recovery.
+
+Test DNS from a temporary container using the current backend image and Compose network. This command does not start the API or initialize the database:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm --no-deps backend node -e 'require("node:dns").lookup("postgres", (err, address) => { if (err) { console.error(err); process.exitCode = 1; } else { console.log(address); } });'
+```
+
+If this prints an IP address and PostgreSQL is healthy, recreate only the backend to replace its network endpoint without restarting PostgreSQL:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-deps --force-recreate backend
+docker compose -f docker-compose.yml -f docker-compose.prod.yml logs --tail=50 backend
+docker inspect mealscheduler-backend-1 --format '{{json .NetworkSettings.Networks}}'
+docker inspect mealscheduler-backend-1 --format 'status={{.State.Status}} restarts={{.RestartCount}}'
+curl --fail --show-error -H 'cf-ipcountry: SG' http://localhost:4000/health
+```
+
+Here `--no-deps` is intentional for targeted recovery after checking the dependency, not a general update strategy. Repeat the status/restart-count check to confirm the backend stays running. Confirm the PostgreSQL volume is unchanged and existing groups and schedules remain accessible. If backend health succeeds but the frontend still cannot proxy API requests, recreate the frontend with `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-deps --force-recreate frontend`, then check the application again.
+
+If the temporary DNS check or recreation fails, collect the exact error, `docker network inspect mealscheduler_default`, container state, and recent Docker daemon errors (`sudo journalctl -u docker --since "10 minutes ago" --no-pager`) before choosing another repair. Do not remove the data volume, hardcode a container IP, change the database hostname to `localhost`, or restart the host-wide Docker daemon as a first response; it can interrupt other services.
 
 **Tests:**
 ```bash

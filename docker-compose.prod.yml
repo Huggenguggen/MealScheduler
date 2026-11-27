@@ -35,7 +35,8 @@ services:
         condition: service_healthy
     # Only expose internally to frontend nginx; host Caddy proxies 80->frontend, so no host port needed
     # But keep for health check / alternative api.leeyuheng.com via Caddy -> backend:4000
-    ports:
+    # Replace the base binding; merging both would bind host port 4000 twice.
+    ports: !override
       - "127.0.0.1:4000:4000"
 
   frontend:
