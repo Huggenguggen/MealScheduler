@@ -31,25 +31,25 @@ export default function LoginButton() {
 
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-      <a href={googleHref} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-block', background: '#fff', color: '#1e293b', border: '1px solid #cbd5e1' }}>
+      <a href={googleHref} style={{ ...btnPrimary, textDecoration: 'none', display: 'inline-block', background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border-strong)' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ width: 18, height: 18, background: '#4285F4', color: '#fff', borderRadius: 2, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: 700 }}>G</span>
           Sign in with Google
         </span>
       </a>
       {!isProd && (
-        <form onSubmit={handle} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', borderLeft: '1px solid #e2e8f0', paddingLeft: 8 }}>
+        <form onSubmit={handle} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', borderLeft: '1px solid var(--border)', paddingLeft: 8 }}>
           <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} required />
           <input placeholder="Name (optional)" value={name} onChange={(e) => setName(e.target.value)} style={input} />
           <button type="submit" style={btnPrimary}>Mock Login (dev)</button>
-          {err && <span style={{ color: '#dc2626', fontSize: 13 }}>{err}</span>}
+          {err && <span style={{ color: 'var(--error)', fontSize: 13 }}>{err}</span>}
         </form>
       )}
-      {isProd && err && <span style={{ color: '#dc2626', fontSize: 13 }}>{err}</span>}
+      {isProd && err && <span style={{ color: 'var(--error)', fontSize: 13 }}>{err}</span>}
     </div>
   );
 }
 
-const input = { padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 14 };
-const btnPrimary = { padding: '8px 14px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 14 };
-const btnSecondary = { padding: '8px 14px', background: '#e2e8f0', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 14 };
+const input = { padding: '8px 10px', border: '1px solid var(--border-strong)', borderRadius: 6, fontSize: 14 };
+const btnPrimary = { padding: '8px 14px', background: 'var(--accent)', color: 'var(--accent-text)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 14 };
+const btnSecondary = { padding: '8px 14px', background: 'var(--surface-muted)', color: 'var(--text)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 14 };

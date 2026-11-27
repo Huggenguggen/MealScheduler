@@ -21,7 +21,9 @@ export function AuthProvider({ children }) {
         window.history.replaceState({}, '', clean.pathname + clean.search + clean.hash);
         return urlToken;
       }
-    } catch {}
+    } catch (error) {
+      console.error('Unable to process authentication redirect.', error);
+    }
     return localStorage.getItem('token');
   });
   const [loading, setLoading] = useState(!!token);

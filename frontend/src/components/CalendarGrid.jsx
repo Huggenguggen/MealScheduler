@@ -100,12 +100,12 @@ export default function CalendarGrid({ group }) {
     }
   }
 
-  if (!group) return <div style={{ padding: 24, color: '#64748b' }}>Select a group to view its weekly schedule.</div>;
+  if (!group) return <div style={{ padding: 24, color: 'var(--text-muted)' }}>Select a group to view its weekly schedule.</div>;
 
   const dates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
   return (
-    <div style={{ border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff', overflow: 'hidden' }}>
+    <div style={{ border: '1px solid var(--border)', borderRadius: 8, background: 'var(--surface)', overflow: 'hidden' }}>
       <style>{`
         .calendar-desktop { display: block; }
         .calendar-mobile { display: none; }
@@ -114,10 +114,10 @@ export default function CalendarGrid({ group }) {
           .calendar-mobile { display: block !important; }
         }
       `}</style>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid #e2e8f0', flexWrap: 'wrap', gap: 8 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', borderBottom: '1px solid var(--border)', flexWrap: 'wrap', gap: 8 }}>
         <div>
-          <h3 style={{ fontSize: 16 }}>{group.name} <span style={{ fontWeight: 400, color: '#64748b', fontSize: 13 }}>· {group.join_code}</span></h3>
-          <div style={{ fontSize: 13, color: '#64748b' }}>{formatRange(weekStart)} · {saving && <span style={{ color: '#059669' }}>{saving}</span>}</div>
+          <h3 style={{ fontSize: 16 }}>{group.name} <span style={{ fontWeight: 400, color: 'var(--text-muted)', fontSize: 13 }}>· {group.join_code}</span></h3>
+          <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>{formatRange(weekStart)} · {saving && <span style={{ color: 'var(--success)' }}>{saving}</span>}</div>
         </div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           <button onClick={prevWeek} style={btn}>‹ Prev</button>
@@ -125,7 +125,7 @@ export default function CalendarGrid({ group }) {
           <button onClick={nextWeek} style={btn}>Next ›</button>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, marginLeft: 8 }}>
             Start:
-            <select value={firstDay} onChange={(e) => setFirstDay(parseInt(e.target.value, 10))} style={{ padding: '4px 6px', borderRadius: 4, border: '1px solid #cbd5e1' }}>
+            <select value={firstDay} onChange={(e) => setFirstDay(parseInt(e.target.value, 10))} style={{ padding: '4px 6px', borderRadius: 4, border: '1px solid var(--border-strong)' }}>
               <option value={1}>Monday</option>
               <option value={0}>Sunday</option>
             </select>
@@ -149,9 +149,9 @@ export default function CalendarGrid({ group }) {
                     tabIndex={0}
                     aria-label={`View details for ${dayLabel(d)}`}
                     title="Click to view who is in/out"
-                    style={{ ...th, background: isSelected ? '#e0e7ff' : isPast(d) ? '#f1f5f9' : '#f8fafc', cursor: 'pointer', userSelect: 'none', outline: isSelected ? '2px solid #6366f1' : 'none', outlineOffset: -2 }}
+                    style={{ ...th, background: isSelected ? 'var(--selection-bg)' : isPast(d) ? 'var(--past-bg)' : 'var(--surface-subtle)', cursor: 'pointer', userSelect: 'none', outline: isSelected ? '2px solid var(--selection-border)' : 'none', outlineOffset: -2 }}
                   >
-                    {dayLabel(d)}<br /><span style={{ fontSize: 11, color: '#64748b' }}>{d}</span>
+                    {dayLabel(d)}<br /><span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{d}</span>
                   </th>
                 );
               })}
@@ -160,7 +160,7 @@ export default function CalendarGrid({ group }) {
           <tbody>
             {MEALS.map((meal) => (
               <tr key={meal}>
-                <td style={{ ...td, fontWeight: 600, textTransform: 'capitalize', background: '#f8fafc' }}>{meal}</td>
+                <td style={{ ...td, fontWeight: 600, textTransform: 'capitalize', background: 'var(--surface-subtle)' }}>{meal}</td>
                 {dates.map((date) => {
                   const key = `${date}-${meal}`;
                   const status = myStatuses[key] || null;
@@ -170,7 +170,7 @@ export default function CalendarGrid({ group }) {
                   const notSet = members.length - aggregates.length;
                   const past = isPast(date);
                   return (
-                    <td key={date} style={{ ...td, background: past ? '#f1f5f9' : '#fff', textAlign: 'center' }}>
+                    <td key={date} style={{ ...td, background: past ? 'var(--past-bg)' : 'var(--surface)', textAlign: 'center' }}>
                       <button
                         onClick={() => toggle(date, meal)}
                         disabled={past}
@@ -182,15 +182,15 @@ export default function CalendarGrid({ group }) {
                           borderRadius: 6,
                           border: '1px solid',
                           cursor: past ? 'not-allowed' : 'pointer',
-                          borderColor: status === 'in' ? '#86efac' : status === 'out' ? '#fca5a5' : '#e2e8f0',
-                          background: status === 'in' ? '#dcfce7' : status === 'out' ? '#fee2e2' : '#fff',
-                          color: status === 'in' ? '#166534' : status === 'out' ? '#991b1b' : '#64748b',
+                          borderColor: status === 'in' ? 'var(--success-border)' : status === 'out' ? 'var(--danger-border)' : 'var(--border)',
+                          background: status === 'in' ? 'var(--success-bg)' : status === 'out' ? 'var(--danger-bg)' : 'var(--surface)',
+                          color: status === 'in' ? 'var(--success-text)' : status === 'out' ? 'var(--danger-text)' : 'var(--text-muted)',
                           fontWeight: 600,
                         }}
                       >
                         {status === 'in' ? '✓ In' : status === 'out' ? '✗ Out' : '– Not set'}
                       </button>
-                      <div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>{inCount} In · {outCount} Out · {notSet} Not set</div>
+                      <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>{inCount} In · {outCount} Out · {notSet} Not set</div>
                     </td>
                   );
                 })}
@@ -200,7 +200,7 @@ export default function CalendarGrid({ group }) {
         </table>
       </div>
 
-      <div className="calendar-mobile" style={{ padding: 12, background: '#f8fafc' }}>
+      <div className="calendar-mobile" style={{ padding: 12, background: 'var(--surface-subtle)' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {dates.map((date) => {
             const past = isPast(date);
@@ -208,9 +208,9 @@ export default function CalendarGrid({ group }) {
               <div
                 key={date}
                 style={{
-                  border: '1px solid #e2e8f0',
+                  border: '1px solid var(--border)',
                   borderRadius: 8,
-                  background: past ? '#f1f5f9' : '#fff',
+                  background: past ? 'var(--past-bg)' : 'var(--surface)',
                   overflow: 'hidden',
                 }}
               >
@@ -223,8 +223,8 @@ export default function CalendarGrid({ group }) {
                   title="Click to view who is in/out"
                   style={{
                     padding: '10px 12px',
-                    borderBottom: '1px solid #e2e8f0',
-                    background: selectedDate === date ? '#e0e7ff' : past ? '#e2e8f0' : '#f8fafc',
+                    borderBottom: '1px solid var(--border)',
+                    background: selectedDate === date ? 'var(--selection-bg)' : past ? 'var(--surface-muted)' : 'var(--surface-subtle)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -232,8 +232,8 @@ export default function CalendarGrid({ group }) {
                     userSelect: 'none',
                   }}
                 >
-                  <span style={{ fontWeight: 700, fontSize: 14, color: past ? '#64748b' : '#1e293b' }}>{dayLabel(date)}</span>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>{date}{past ? ' · past' : ''} · tap for details</span>
+                  <span style={{ fontWeight: 700, fontSize: 14, color: past ? 'var(--text-muted)' : 'var(--text)' }}>{dayLabel(date)}</span>
+                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{date}{past ? ' · past' : ''} · tap for details</span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10 }}>
                   {MEALS.map((meal) => {
@@ -251,12 +251,12 @@ export default function CalendarGrid({ group }) {
                           alignItems: 'center',
                           gap: 10,
                           padding: '8px 10px',
-                          border: '1px solid #f1f5f9',
+                          border: '1px solid var(--border)',
                           borderRadius: 8,
-                          background: '#fff',
+                          background: 'var(--surface)',
                         }}
                       >
-                        <span style={{ width: 78, fontSize: 13, fontWeight: 600, textTransform: 'capitalize', color: '#334155', flexShrink: 0 }}>{meal}</span>
+                        <span style={{ width: 78, fontSize: 13, fontWeight: 600, textTransform: 'capitalize', color: 'var(--text-secondary)', flexShrink: 0 }}>{meal}</span>
                         <button
                           onClick={() => toggle(date, meal)}
                           disabled={past}
@@ -269,16 +269,16 @@ export default function CalendarGrid({ group }) {
                             borderRadius: 6,
                             border: '1px solid',
                             cursor: past ? 'not-allowed' : 'pointer',
-                            borderColor: status === 'in' ? '#86efac' : status === 'out' ? '#fca5a5' : '#e2e8f0',
-                            background: status === 'in' ? '#dcfce7' : status === 'out' ? '#fee2e2' : '#fff',
-                            color: status === 'in' ? '#166534' : status === 'out' ? '#991b1b' : '#64748b',
+                            borderColor: status === 'in' ? 'var(--success-border)' : status === 'out' ? 'var(--danger-border)' : 'var(--border)',
+                            background: status === 'in' ? 'var(--success-bg)' : status === 'out' ? 'var(--danger-bg)' : 'var(--surface)',
+                            color: status === 'in' ? 'var(--success-text)' : status === 'out' ? 'var(--danger-text)' : 'var(--text-muted)',
                             fontWeight: 600,
                             fontSize: 13,
                           }}
                         >
                           {status === 'in' ? '✓ In' : status === 'out' ? '✗ Out' : '– Not set'}
                         </button>
-                        <span style={{ fontSize: 11, color: '#64748b', textAlign: 'right', minWidth: 88, flexShrink: 0 }}>
+                        <span style={{ fontSize: 11, color: 'var(--text-muted)', textAlign: 'right', minWidth: 88, flexShrink: 0 }}>
                           {inCount} In · {outCount} Out<br />{notSet} Not set
                         </span>
                       </div>
@@ -292,7 +292,7 @@ export default function CalendarGrid({ group }) {
       </div>
 
       {members.length > 0 && (
-        <div style={{ padding: '10px 16px', borderTop: '1px solid #e2e8f0', fontSize: 12, color: '#64748b' }}>
+        <div style={{ padding: '10px 16px', borderTop: '1px solid var(--border)', fontSize: 12, color: 'var(--text-muted)' }}>
           Members: {members.map((m) => m.name).join(', ')}
         </div>
       )}
@@ -302,7 +302,7 @@ export default function CalendarGrid({ group }) {
         return (
           <div
             onClick={() => setSelectedDate(null)}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: 16 }}
+            style={{ position: 'fixed', inset: 0, background: 'var(--overlay)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: 16 }}
             aria-hidden="false"
           >
             <div
@@ -310,33 +310,33 @@ export default function CalendarGrid({ group }) {
               role="dialog"
               aria-modal="true"
               aria-label={`Details for ${dayLabel(selectedDate)}`}
-              style={{ background: '#fff', borderRadius: 12, maxWidth: 520, width: '100%', maxHeight: '85vh', overflow: 'auto', boxShadow: '0 20px 40px rgba(0,0,0,0.15)', border: '1px solid #e2e8f0' }}
+              style={{ background: 'var(--surface)', borderRadius: 12, maxWidth: 520, width: '100%', maxHeight: '85vh', overflow: 'auto', boxShadow: 'var(--shadow)', border: '1px solid var(--border)' }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 18px', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, background: '#fff', borderRadius: '12px 12px 0 0' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 18px', borderBottom: '1px solid var(--border)', position: 'sticky', top: 0, background: 'var(--surface)', borderRadius: '12px 12px 0 0' }}>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 16, color: '#0f172a' }}>{dayLabel(selectedDate)}</div>
-                  <div style={{ fontSize: 12, color: '#64748b' }}>{selectedDate}</div>
+                  <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--text-strong)' }}>{dayLabel(selectedDate)}</div>
+                  <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{selectedDate}</div>
                 </div>
-                <button onClick={() => setSelectedDate(null)} aria-label="Close" style={{ border: '1px solid #cbd5e1', background: '#fff', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontSize: 13 }}>✕ Close</button>
+                <button onClick={() => setSelectedDate(null)} aria-label="Close" style={{ border: '1px solid var(--border-strong)', background: 'var(--surface)', color: 'var(--text)', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontSize: 13 }}>✕ Close</button>
               </div>
               <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {MEALS.map((meal) => {
                   const { inList, outList, notSetList } = details[meal];
                   return (
-                    <div key={meal} style={{ border: '1px solid #e2e8f0', borderRadius: 10, overflow: 'hidden' }}>
-                      <div style={{ padding: '10px 12px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 700, textTransform: 'capitalize', fontSize: 14, color: '#1e293b' }}>{meal}</div>
+                    <div key={meal} style={{ border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden' }}>
+                      <div style={{ padding: '10px 12px', background: 'var(--surface-subtle)', borderBottom: '1px solid var(--border)', fontWeight: 700, textTransform: 'capitalize', fontSize: 14, color: 'var(--text)' }}>{meal}</div>
                       <div style={{ padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 8, fontSize: 13 }}>
                         <div>
-                          <span style={{ fontWeight: 600, color: '#166534' }}>✓ In ({inList.length}): </span>
-                          <span style={{ color: '#334155' }}>{inList.length ? inList.map((p) => p.name).join(', ') : '— none'}</span>
+                          <span style={{ fontWeight: 600, color: 'var(--success-text)' }}>✓ In ({inList.length}): </span>
+                          <span style={{ color: 'var(--text-secondary)' }}>{inList.length ? inList.map((p) => p.name).join(', ') : '— none'}</span>
                         </div>
                         <div>
-                          <span style={{ fontWeight: 600, color: '#991b1b' }}>✗ Out ({outList.length}): </span>
-                          <span style={{ color: '#334155' }}>{outList.length ? outList.map((p) => p.name).join(', ') : '— none'}</span>
+                          <span style={{ fontWeight: 600, color: 'var(--danger-text)' }}>✗ Out ({outList.length}): </span>
+                          <span style={{ color: 'var(--text-secondary)' }}>{outList.length ? outList.map((p) => p.name).join(', ') : '— none'}</span>
                         </div>
                         <div>
-                          <span style={{ fontWeight: 600, color: '#64748b' }}>– Not set ({notSetList.length}): </span>
-                          <span style={{ color: '#334155' }}>{notSetList.length ? notSetList.map((p) => p.name).join(', ') : '— none'}</span>
+                          <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>– Not set ({notSetList.length}): </span>
+                          <span style={{ color: 'var(--text-secondary)' }}>{notSetList.length ? notSetList.map((p) => p.name).join(', ') : '— none'}</span>
                         </div>
                       </div>
                     </div>
@@ -351,6 +351,6 @@ export default function CalendarGrid({ group }) {
   );
 }
 
-const th = { padding: '10px 8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0', fontSize: 12, fontWeight: 600, background: '#f8fafc', textAlign: 'center', minWidth: 110 };
-const td = { padding: '8px', borderBottom: '1px solid #e2e8f0', borderRight: '1px solid #e2e8f0', verticalAlign: 'top' };
-const btn = { padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: 6, background: '#fff', cursor: 'pointer', fontSize: 13 };
+const th = { padding: '10px 8px', borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', fontSize: 12, fontWeight: 600, background: 'var(--surface-subtle)', textAlign: 'center', minWidth: 110 };
+const td = { padding: '8px', borderBottom: '1px solid var(--border)', borderRight: '1px solid var(--border)', verticalAlign: 'top' };
+const btn = { padding: '6px 10px', border: '1px solid var(--border-strong)', borderRadius: 6, background: 'var(--surface)', color: 'var(--text)', cursor: 'pointer', fontSize: 13 };

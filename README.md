@@ -12,6 +12,8 @@ Families/groups coordinate weekly meals (breakfast/lunch/dinner) per day for the
 
 **4. Infra & Security** — Target serverless (Cloud Run/Lambda + managed Postgres). `terraform/` provisions a Google Cloud VM; the POC uses `docker-compose`. `express-rate-limit` 100/15 min on auth/schedules (`429`); `geoBlock` checks `cf-ipcountry`/`x-verified-country==SG` (`GEO_BLOCK_ENABLED=false` locally, `403 GEO_BLOCKED` in prod). All input via `zod` + parameterized `pg`.
 
+**5. Appearance & Branding** — The app follows the system color scheme until a user chooses light or dark mode; that choice is saved in the browser. A meal-themed favicon with an integrated “L” appears in the browser tab.
+
 **Stack** — React (Vite) + Express + `pg` + `zod` + `jsonwebtoken` + PostgreSQL 16.
 
 ## Running

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import GroupList from '../components/GroupList.jsx';
 import CalendarGrid from '../components/CalendarGrid.jsx';
 import LoginButton from '../components/LoginButton.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 const STORAGE_KEY = 'selectedGroupId';
@@ -83,13 +84,14 @@ export default function Dashboard() {
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <h1 style={{ fontSize: 22 }}>Meal Scheduler</h1>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          {user?.role === 'Admin' && <Link to="/admin" style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: 6, background: '#fef3c7', fontSize: 13, textDecoration: 'none', color: '#92400e' }}>Admin · Users</Link>}
+          {user?.role === 'Admin' && <Link to="/admin" style={{ padding: '6px 10px', border: '1px solid var(--warning-border)', borderRadius: 6, background: 'var(--warning-bg)', fontSize: 13, textDecoration: 'none', color: 'var(--warning-text)' }}>Admin · Users</Link>}
+          <ThemeToggle />
           <LoginButton />
         </div>
       </header>
 
       {!user && (
-        <div style={{ padding: 24, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, textAlign: 'center', color: '#64748b' }}>
+        <div style={{ padding: 24, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, textAlign: 'center', color: 'var(--text-muted)' }}>
           Please log in to manage groups and meal schedules.
         </div>
       )}
@@ -101,7 +103,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <footer style={{ marginTop: 24, fontSize: 12, color: '#94a3b8', textAlign: 'center' }}>
+      <footer style={{ marginTop: 24, fontSize: 12, color: 'var(--text-faint)', textAlign: 'center' }}>
         Free tier 2 groups
       </footer>
     </div>

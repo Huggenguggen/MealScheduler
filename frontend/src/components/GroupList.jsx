@@ -62,17 +62,17 @@ export default function GroupList({ onSelect, selectedId, onGroupsLoaded }) {
   }
 
   return (
-    <div style={{ border: '1px solid #e2e8f0', borderRadius: 8, padding: 16, background: '#fff' }}>
+    <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 16, background: 'var(--surface)' }}>
       <h3 style={{ marginBottom: 12 }}>My Groups</h3>
-      {err && <div style={{ color: '#dc2626', fontSize: 13, marginBottom: 8 }}>{err}</div>}
-      {msg && <div style={{ color: '#059669', fontSize: 13, marginBottom: 8 }}>{msg}</div>}
+      {err && <div style={{ color: 'var(--error)', fontSize: 13, marginBottom: 8 }}>{err}</div>}
+      {msg && <div style={{ color: 'var(--success)', fontSize: 13, marginBottom: 8 }}>{msg}</div>}
 
-      {groups.length === 0 && <p style={{ fontSize: 14, color: '#64748b' }}>No groups yet — create or join one.</p>}
+      {groups.length === 0 && <p style={{ fontSize: 14, color: 'var(--text-muted)' }}>No groups yet — create or join one.</p>}
       <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
         {groups.map((g) => (
-          <li key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: selectedId === g.id ? '#eff6ff' : '#f8fafc', borderRadius: 6, border: selectedId === g.id ? '1px solid #2563eb' : '1px solid #e2e8f0' }}>
+          <li key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 10px', background: selectedId === g.id ? 'var(--accent-soft)' : 'var(--surface-subtle)', borderRadius: 6, border: selectedId === g.id ? '1px solid var(--accent-border)' : '1px solid var(--border)' }}>
             <div style={{ cursor: 'pointer' }} onClick={() => onSelect(g)}>
-              <strong>{g.name}</strong> <span style={{ fontSize: 12, color: '#64748b' }}>· {g.member_count} members</span>
+              <strong>{g.name}</strong> <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>· {g.member_count} members</span>
               <div style={{ fontSize: 12 }}>Code: <code>{g.join_code}</code> <button onClick={(e) => { e.stopPropagation(); copyCode(g.join_code); }} style={smallBtn}>Copy</button></div>
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -88,7 +88,7 @@ export default function GroupList({ onSelect, selectedId, onGroupsLoaded }) {
         <button type="submit" style={btnPrimary}>Create Group</button>
       </form>
 
-      <form onSubmit={join} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', borderTop: '1px solid #e2e8f0', paddingTop: 12 }}>
+      <form onSubmit={join} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', borderTop: '1px solid var(--border)', paddingTop: 12 }}>
         <input placeholder="Group name" value={joinName} onChange={(e) => setJoinName(e.target.value)} style={input} required />
         <input placeholder="Code (e.g., A3F9K2)" value={joinCode} onChange={(e) => setJoinCode(e.target.value.toUpperCase())} style={{ ...input, textTransform: 'uppercase' }} required />
         <button type="submit" style={btnPrimary}>Join Group</button>
@@ -97,7 +97,7 @@ export default function GroupList({ onSelect, selectedId, onGroupsLoaded }) {
   );
 }
 
-const input = { padding: '8px 10px', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 14, flex: 1, minWidth: 140 };
-const btnPrimary = { padding: '8px 14px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 14 };
-const smallBtn = { padding: '4px 8px', background: '#e2e8f0', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 12 };
-const smallPrimary = { padding: '4px 8px', background: '#2563eb', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 12 };
+const input = { padding: '8px 10px', border: '1px solid var(--border-strong)', borderRadius: 6, fontSize: 14, flex: 1, minWidth: 140 };
+const btnPrimary = { padding: '8px 14px', background: 'var(--accent)', color: 'var(--accent-text)', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 14 };
+const smallBtn = { padding: '4px 8px', background: 'var(--surface-muted)', color: 'var(--text)', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 12 };
+const smallPrimary = { padding: '4px 8px', background: 'var(--accent)', color: 'var(--accent-text)', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 12 };

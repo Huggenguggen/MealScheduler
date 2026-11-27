@@ -1,0 +1,115 @@
+:root {
+  color-scheme: light;
+  --page-bg: #f8fafc;
+  --surface: #fff;
+  --surface-subtle: #f8fafc;
+  --surface-muted: #f1f5f9;
+  --text: #1e293b;
+  --text-strong: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #2563eb;
+  --accent-text: #fff;
+  --accent-soft: #eff6ff;
+  --accent-border: #2563eb;
+  --selection-bg: #e0e7ff;
+  --selection-border: #6366f1;
+  --past-bg: #f1f5f9;
+  --success: #059669;
+  --success-bg: #dcfce7;
+  --success-border: #86efac;
+  --success-text: #166534;
+  --error: #dc2626;
+  --danger-bg: #fee2e2;
+  --danger-border: #fca5a5;
+  --danger-text: #991b1b;
+  --warning-bg: #fef3c7;
+  --warning-border: #fef3c7;
+  --warning-text: #92400e;
+  --premium-bg: #dbeafe;
+  --role-free-bg: #f1f5f9;
+  --button-primary-bg: #0f172a;
+  --button-primary-text: #fff;
+  --ban-row-bg: #fef2f2;
+  --overlay: rgba(15, 23, 42, 0.45);
+  --shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page-bg: #0b1120;
+  --surface: #111827;
+  --surface-subtle: #1f2937;
+  --surface-muted: #334155;
+  --text: #e2e8f0;
+  --text-strong: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #a3b2c7;
+  --text-faint: #94a3b8;
+  --border: #334155;
+  --border-strong: #475569;
+  --accent: #60a5fa;
+  --accent-text: #0b1120;
+  --accent-soft: #172554;
+  --accent-border: #3b82f6;
+  --selection-bg: #312e81;
+  --selection-border: #818cf8;
+  --past-bg: #1e293b;
+  --success: #6ee7b7;
+  --success-bg: #14532d;
+  --success-border: #166534;
+  --success-text: #bbf7d0;
+  --error: #fca5a5;
+  --danger-bg: #7f1d1d;
+  --danger-border: #991b1b;
+  --danger-text: #fecaca;
+  --warning-bg: #78350f;
+  --warning-border: #92400e;
+  --warning-text: #fde68a;
+  --premium-bg: #1e3a8a;
+  --role-free-bg: #334155;
+  --button-primary-bg: #e2e8f0;
+  --button-primary-text: #0b1120;
+  --ban-row-bg: #450a0a;
+  --overlay: rgba(0, 0, 0, 0.65);
+  --shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  color: var(--text);
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  background: var(--surface);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--selection-border);
+  outline-offset: 2px;
+}
