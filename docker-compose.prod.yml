@@ -27,8 +27,8 @@ services:
       # CRITICAL: inside Docker, postgres is reachable via service name "postgres", not localhost.
       # This overrides the localhost value from backend/.env (used for local bare-metal dev).
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-postgres}@postgres:5432/mealscheduler
-      # FRONTEND_URL and other vars come from backend/.env; override if needed:
-      # FRONTEND_URL: https://meals.leeyuheng.com
+      # Override the base development URL; environment entries take precedence over env_file.
+      FRONTEND_URL: https://meals.leeyuheng.com
     restart: unless-stopped
     depends_on:
       postgres:

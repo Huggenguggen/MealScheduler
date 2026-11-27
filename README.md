@@ -66,6 +66,24 @@ Use the same Compose project name, files, and environment as the existing deploy
 
 This update does not require Terraform or stopping the VM, so its external IP stays unchanged. The Terraform configuration uses an **ephemeral** external IP, however: stopping or replacing the VM can change it. Reserve and configure a static IP if the address must remain stable.
 
+#### Google login redirects to localhost
+
+`FRONTEND_URL` is the browser destination after successful Google login. Production Compose explicitly sets it to `https://meals.leeyuheng.com`, overriding the base Compose development value `http://localhost:5173`. Compose `environment` entries take precedence over `env_file`, so changing only `backend/.env` cannot override that base value.
+
+`GOOGLE_REDIRECT_URI` is different: it is Google's callback to the backend, configured as `https://api.leeyuheng.com/auth/google/callback` and registered identically in Google Cloud Console. If Google login completes and then redirects to localhost with a token, correct `FRONTEND_URL`, not the Google callback.
+
+After pulling the corrected production configuration on the VM, use the existing Compose project, files, and environment. Check that PostgreSQL is healthy, then recreate only the backend to apply this configuration-only change:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+# Continue only when PostgreSQL is healthy.
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --no-deps --force-recreate backend
+docker compose -f docker-compose.yml -f docker-compose.prod.yml exec -T backend node -e 'console.log(process.env.FRONTEND_URL)'
+curl --fail --show-error -H 'cf-ipcountry: SG' http://localhost:4000/health
+```
+
+The environment check should print `https://meals.leeyuheng.com`. A simple container restart does not apply changed Compose environment values; recreation is required. This targeted command does not rebuild images or recreate PostgreSQL. Sign in again from `https://meals.leeyuheng.com` and confirm you return there with the authenticated dashboard. Do not share callback URLs containing login tokens or print the full container environment.
+
 #### Backend restarting with `EAI_AGAIN postgres`
 
 This error means the backend cannot resolve the Docker service hostname `postgres`; it is not an authentication error. A healthy PostgreSQL container alone does not prove the backend can reach it. On the VM, inspect both containers' networks and the database volume without printing credentials (substitute container names if your Compose project differs):
