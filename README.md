@@ -10,7 +10,7 @@ Families/groups coordinate weekly meals (breakfast/lunch/dinner) per day for the
 
 **3. Scheduler Grid** — 7×3 = 21 slots/week/user. Header `Mon 5 Aug – Sun 11 Aug` with Prev/Today/Next (±12 weeks, past read-only). Toggle start day Mon/Sun (`getWeekStart(date, firstDay)`, context + `localStorage` + `user_settings.first_day`). Click cycles `– → ✓In → ✗Out → –` (`null` = no DB row, `aria-pressed`). Optimistic `PATCH /groups/:id/schedules {date, meal, status|null}` + `GET ?weekStart=YYYY-MM-DD`; per-slot footer `3 In · 1 Out · 2 Not set`.
 
-**4. Infra & Security** — Target serverless (Cloud Run/Lambda + managed Postgres). `terraform/` is stub (POC uses `docker-compose`). `express-rate-limit` 100/15 min on auth/schedules (`429`); `geoBlock` checks `cf-ipcountry`/`x-verified-country==SG` (`GEO_BLOCK_ENABLED=false` locally, `403 GEO_BLOCKED` in prod). All input via `zod` + parameterized `pg`.
+**4. Infra & Security** — Target serverless (Cloud Run/Lambda + managed Postgres). `terraform/` provisions a Google Cloud VM; the POC uses `docker-compose`. `express-rate-limit` 100/15 min on auth/schedules (`429`); `geoBlock` checks `cf-ipcountry`/`x-verified-country==SG` (`GEO_BLOCK_ENABLED=false` locally, `403 GEO_BLOCKED` in prod). All input via `zod` + parameterized `pg`.
 
 **Stack** — React (Vite) + Express + `pg` + `zod` + `jsonwebtoken` + PostgreSQL 16.
 
@@ -36,6 +36,29 @@ cd frontend && npm run build && npm run preview  # :4173
 ```
 Live env: `NODE_ENV=production`, strong `JWT_SECRET`, `DATABASE_URL`, `GEO_BLOCK_ENABLED=true`, `GOOGLE_CLIENT_ID/SECRET`, `FRONTEND_URL`.
 
+### Updating an existing VM deployment
+
+Push the desired version to the branch deployed on the VM. SSH into the existing instance (substitute its name and zone if different):
+
+```bash
+gcloud compute ssh meal-scheduler --zone=us-central1-a
+```
+
+On the VM, check the branch and working tree, then pull and rebuild the application containers:
+
+```bash
+cd /opt/MealScheduler
+git status --short --branch
+git pull --ff-only
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --no-deps backend frontend
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+curl -H 'cf-ipcountry: SG' http://localhost:4000/health
+```
+
+Resolve any local changes or branch mismatch before pulling, and use appropriate Git and Docker permissions on the VM. Compose builds the frontend and backend images from the checked-out source, so `docker compose pull` alone does not update them. Expect brief downtime while the app containers restart. PostgreSQL stays running; do not remove its `pgdata` volume. The health-check header allows the request through the configured geo-block when enabled.
+
+This update does not require Terraform or stopping the VM, so its external IP stays unchanged. The Terraform configuration uses an **ephemeral** external IP, however: stopping or replacing the VM can change it. Reserve and configure a static IP if the address must remain stable.
+
 **Tests:**
 ```bash
 cd backend && npm test              # Jest, mocked pg — no DB needed
@@ -47,6 +70,6 @@ npm run test:coverage
 ```text
 backend/src/{config,controllers,middleware,routes,utils}  # Express API
 frontend/src/{components/CalendarGrid,GroupList,LoginButton, views/Dashboard, context/Auth,Week}
-terraform/{main,variables,outputs}.tf  # stub
+terraform/{main,variables,outputs}.tf  # Google Cloud VM
 docker-compose.yml  # postgres 16
 ```
